@@ -6,7 +6,7 @@
 """
 
 import tkinter as tk
-from tkinter import ttk, scrolledtext
+from tkinter import ttk, scrolledtext, messagebox
 import numpy as np
 import matplotlib
 matplotlib.use('TkAgg')
@@ -257,6 +257,7 @@ class MarquardtApp:
         # Кнопки действий
         button_container = ttk.Frame(settings_frame)
         button_container.grid(row=row_counter, column=0, pady=15)
+        row_counter += 1
         
         ttk.Button(button_container, text="Оптимизировать", 
                    command=self.run_optimization_task).pack(pady=5, fill='x')
@@ -264,6 +265,12 @@ class MarquardtApp:
                    command=self.load_example_data).pack(pady=5, fill='x')
         ttk.Button(button_container, text="Очистить всё", 
                    command=self.clear_interface).pack(pady=5, fill='x')
+
+        ttk.Button(settings_frame, text="Алгоритм метода",
+                   command=self.show_algorithm_info).grid(row=row_counter, column=0, pady=3, sticky="ew")
+        row_counter += 1
+        ttk.Button(settings_frame, text="Область применения",
+                   command=self.show_application_info).grid(row=row_counter, column=0, pady=3, sticky="ew")
         
     def build_visualization_panel(self, parent):
         """Построение панели визуализации"""
@@ -426,7 +433,70 @@ class MarquardtApp:
     
     def show_error(self, message):
         """Показать сообщение об ошибке"""
-        tk.messagebox.showerror("Ошибка", message)
+        messagebox.showerror("Ошибка", message)
+
+    def show_algorithm_info(self):
+        win = tk.Toplevel(self.window)
+        win.title("Алгоритм метода")
+        win.geometry("700x520")
+        win.resizable(True, True)
+        win.grab_set()
+        win.transient(self.window)
+        area = scrolledtext.ScrolledText(win, wrap=tk.WORD, width=80, height=28, state=tk.NORMAL)
+        area.pack(fill=tk.BOTH, expand=True, padx=10, pady=(10, 5))
+        eq55 = "=" * 55
+        hr55 = "-" * 55
+        content_rows = [
+            eq55, "АЛГОРИТМ МЕТОДА ЛЕВЕНБЕРГА-МАРКВАРДТА", eq55, "",
+            "Итерационный метод нелинейной оптимизации.",
+            "Минимизирует: S(p) = sum([y_i - f(x_i,p)]^2) -> min.",
+            "Объединяет метод Гаусса-Ньютона и градиентный спуск.", "",
+            hr55, "Шаг 1. Инициализация",
+            "  p0, лимит итераций, точность eps, параметр lam=0.01.",
+            "  Вектор невязок: r = y_набл - f(x, p0)", "",
+            hr55, "Шаг 2. Матрица Якоби (N x M), шаг h=1e-7",
+            "  J_ij = [f(x, p + h*e_j) - f(x, p)] / h", "",
+            hr55, "Шаг 3. Градиент и матрица Гессиана",
+            "  g = J^T * r;  H = J^T * J",
+            "  Если норма(g) < eps: остановка по норме градиента.", "",
+            hr55, "Шаг 4. Приращение параметров",
+            "  (H + lam*I) * dp = g;  p_new = p + dp", "",
+            hr55, "Шаг 5. Адаптация параметра затухания lam",
+            "  S(p_new) < S(p): принять шаг, lam <- lam / 10.",
+            "  Иначе: отклонить шаг,     lam <- lam * 10.",
+            "  Повторять до точности или исчерпания итераций.",
+        ]
+        area.insert(tk.END, "\n".join(content_rows))
+        area.config(state=tk.DISABLED)
+        ttk.Button(win, text="Закрыть", command=win.destroy).pack(pady=(5, 10))
+
+    def show_application_info(self):
+        win = tk.Toplevel(self.window)
+        win.title("Область применения")
+        win.geometry("700x520")
+        win.resizable(True, True)
+        win.grab_set()
+        win.transient(self.window)
+        area = scrolledtext.ScrolledText(win, wrap=tk.WORD, width=80, height=28, state=tk.NORMAL)
+        area.pack(fill=tk.BOTH, expand=True, padx=10, pady=(10, 5))
+        eq55 = "=" * 55
+        hr50 = "-" * 50
+        content_rows = [
+            eq55, "ОБЛАСТИ ПРИМЕНЕНИЯ", eq55, "",
+            "1. Компьютерное зрение и обработка изображений", hr50,
+            "  Фотограмметрия, 3D-реконструкция, калибровка камер.", "",
+            "2. Нейронные сети и машинное обучение", hr50,
+            "  Настройка весов перцептронов, аппроксимация данных.", "",
+            "3. Робототехника и навигация", hr50,
+            "  SLAM, калибровка гироскопов и акселерометров.", "",
+            "4. Инженерный анализ и обработка сигналов", hr50,
+            "  Геофизика, идентификация передаточных функций.", "",
+            "5. Автоматизация научных исследований", hr50,
+            "  Разложение спектров, аппроксимация законов.",
+        ]
+        area.insert(tk.END, "\n".join(content_rows))
+        area.config(state=tk.DISABLED)
+        ttk.Button(win, text="Закрыть", command=win.destroy).pack(pady=(5, 10))
 
 
 def main():
